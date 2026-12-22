@@ -94,4 +94,13 @@ def test_pdf_annotation_text_is_ingested():
     if not p.exists():
         import pytest; pytest.skip("sample not present")
     t = load_text(str(p)).text
-    assert "(18,542.00)" in t and "ENDUR CONTRACTORS" in t
+    assert "Change Order Number: [[1]]" in t and "[[(18,542.00)]]" in t and "ENDUR CONTRACTORS" in t
+
+def test_bare_days_number_grounded_but_not_fully():
+    from co_extract.confidence import value_score
+    from co_extract.normalize import norm_text
+    t = "The Contract Time will be (increased) by ( [[90]] ) days."
+    assert value_score("schedule_impact_days", 90, t, norm_text(t)) == 1.0
+    t2 = "Time: [[90]]"
+    assert value_score("schedule_impact_days", 90, t2, norm_text(t2)) == 0.5
+    assert value_score("schedule_impact_days", 45, t2, norm_text(t2)) == 0.0

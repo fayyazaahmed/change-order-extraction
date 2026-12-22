@@ -59,12 +59,14 @@ def value_score(field: str, value, text: str, text_norm: str) -> float:
     if field == "schedule_impact_days":
         v = abs(int(value))
         days = {int(m.group(1)) for m in re.finditer(
-            r"(\d+)\s*(?:calendar|working|business|consecutive)?\s*days?\b", text, re.I)}
+            r"(\d+)[^\w\n]{0,6}(?:calendar|working|business|consecutive)?\s*days?\b", text, re.I)}
         days |= {int(m.group(1)) * 7 for m in re.finditer(r"(\d+)\s*weeks?\b", text, re.I)}
         if v in days:
             return 1.0
         if v == 0 and re.search(r"\b(no|zero|none)\b[^\n]{0,40}\b(change|impact|extension|time|days?)\b", text, re.I):
             return 1.0
+        if re.search(rf"(?<![\d.,$]){v}(?![\d,]|\.\d)", text):
+            return 0.5  # the number occurs, but not visibly attached to "days"
         return 0.0
     if field == "approval_status":
         return 1.0 if any(re.search(rf"\b{re.escape(s)}\b", text_norm) for s in STATUS_SYNONYMS[value]) else 0.0

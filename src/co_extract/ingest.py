@@ -24,13 +24,13 @@ def _clean(text: str) -> str:
     return text.strip()
 
 
-def _annotation_lines(reader, page_index: int) -> list[str]:
+def _annotations(reader, page_index: int, page_height: float) -> list[tuple[float, float, float, str]]:
     """Typed text stored as FreeText / form-widget annotations (common on filled AIA forms).
 
     Plain text extraction misses these, so a filled-in G701 would look blank.
-    Returned top-to-bottom, left-to-right.
+    Returns (x0, top, bottom, text) in pdfplumber coordinates (origin top-left).
     """
-    items = []
+    out = []
     try:
         annots = reader.pages[page_index].get("/Annots") or []
     except Exception:  # noqa: BLE001
@@ -42,10 +42,40 @@ def _annotation_lines(reader, page_index: int) -> list[str]:
             if not val or str(a.get("/Subtype")) not in ("/FreeText", "/Widget", "/Text"):
                 continue
             x0, y0, x1, y1 = [float(v) for v in a.get("/Rect")]
-            items.append((-max(y0, y1), min(x0, x1), str(val).replace("\r", " ").strip()))
+            text = re.sub(r"\s+", " ", str(val)).strip()
+            if text:
+                out.append((min(x0, x1), page_height - max(y0, y1), page_height - min(y0, y1), text))
         except Exception:  # noqa: BLE001
             continue
-    return [t for _, _, t in sorted(items) if t]
+    return out
+
+
+def _page_text_with_entries(page, annots) -> str:
+    """Put each typed entry inline, at its position, as [[value]] next to the printed label."""
+    words = page.extract_words(keep_blank_chars=False, use_text_flow=False)
+    lines: list[dict] = []
+    for w in sorted(words, key=lambda w: (round(w["top"]), w["x0"])):
+        for ln in lines:
+            if abs(ln["top"] - w["top"]) <= 3:
+                ln["items"].append((w["x0"], w["text"]))
+                ln["bottom"] = max(ln["bottom"], w["bottom"])
+                break
+        else:
+            lines.append({"top": w["top"], "bottom": w["bottom"], "items": [(w["x0"], w["text"])]})
+    leftovers = []
+    for x0, top, bottom, text in annots:
+        anchor = top + min(6.0, (bottom - top) / 2)
+        best = min(lines, key=lambda l: abs((l["top"] + l["bottom"]) / 2 - anchor), default=None)
+        if best is not None and abs((best["top"] + best["bottom"]) / 2 - anchor) <= 8:
+            best["items"].append((x0 - 0.01, f"[[{text}]]"))
+        else:
+            leftovers.append((top, x0, text))
+    lines.sort(key=lambda l: l["top"])
+    out = [" ".join(t for _, t in sorted(l["items"])) for l in lines]
+    if leftovers:
+        out.append("[typed entries without a nearby label]")
+        out += [f"[[{t}]]" for _, _, t in sorted(leftovers)]
+    return "\n".join(out)
 
 
 def _pdf_text(path: Path) -> str:
@@ -56,11 +86,12 @@ def _pdf_text(path: Path) -> str:
     parts: list[str] = []
     with pdfplumber.open(str(path)) as pdf:
         for i, page in enumerate(pdf.pages):
-            block = page.extract_text() or ""
-            notes = _annotation_lines(reader, i)
-            if notes:
-                block += "\n[typed/annotation text on this page, top to bottom]\n" + "\n".join(notes)
-            parts.append(block)
+            annots = _annotations(reader, i, float(page.height))
+            if annots:
+                parts.append("(values in [[double brackets]] are typed form entries)\n"
+                             + _page_text_with_entries(page, annots))
+            else:
+                parts.append(page.extract_text() or "")
     return "\n\n".join(parts)
 
 

@@ -17,7 +17,7 @@ make test                                  # 20 tests, no API key needed (LLM is
 make demo                                  # offline regex baseline on synthetic docs
 make check-secrets                         # scans tree + git history for keys
 ```
-No `make` (e.g. Windows)? Use WSL, or: `set PYTHONPATH=src` then `python -m co_extract <file>`.
+No `make` (e.g. Windows)? `python scripts/run_samples.py` replaces `make samples`. Use WSL, or: `set PYTHONPATH=src` then `python -m co_extract <file>`.
 Without `LLM_API_KEY` the tool falls back to the regex extractor and says so on stderr.
 Flags: `--runs N` (LLM samples, default 3), `--explain` (adds `review_reasons`), `--no-llm`.
 

@@ -71,7 +71,7 @@ def test_schema_rejects_bad_shapes():
 
 def test_cli_end_to_end_no_llm():
     p = subprocess.run([sys.executable, "-m", "co_extract", "--no-llm", str(DOC1)],
-                       capture_output=True, text=True, cwd=ROOT, env={"PYTHONPATH": "src", "PATH": ""})
+                       capture_output=True, text=True, cwd=ROOT, env={**__import__("os").environ, "PYTHONPATH": "src"})
     assert p.returncode == 0, p.stderr
     SCHEMA.validate(json.loads(p.stdout))
 

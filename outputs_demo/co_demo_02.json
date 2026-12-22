@@ -1,0 +1,42 @@
+{
+  "project_name": {
+    "value": "Lakeside Elementary Gym Roof Replacement",
+    "confidence": 0.85
+  },
+  "contract_number": {
+    "value": "LES-0045",
+    "confidence": 0.85
+  },
+  "change_order_number": {
+    "value": "12",
+    "confidence": 0.85
+  },
+  "date": {
+    "value": "2025-03-04",
+    "confidence": 0.8
+  },
+  "requested_by": {
+    "value": "R. Patel, Owner's Rep",
+    "confidence": 0.85
+  },
+  "description": {
+    "value": "Delete the specified skylight package and substitute the standard fixed glazing panels, credit to Owner.",
+    "confidence": 0.85
+  },
+  "amount": {
+    "value": -7200,
+    "confidence": 0.85
+  },
+  "schedule_impact_days": {
+    "value": 0,
+    "confidence": 0.85
+  },
+  "approval_status": {
+    "value": "pending",
+    "confidence": 0.85
+  },
+  "needs_review": true,
+  "review_reasons": [
+    "date: ambiguous_date"
+  ]
+}

@@ -1,0 +1,88 @@
+import json, subprocess, sys
+from pathlib import Path
+import jsonschema
+from conftest import MockClient, F, good_fields, DOC1
+from co_extract.extract import extract_text, parse_llm_json
+from co_extract.cli import load_schema
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA = jsonschema.Draft202012Validator(load_schema())
+
+def run(doc, client, runs=3, **kw):
+    return extract_text(doc, client=client, runs=runs, **kw)
+
+def test_happy_path_conforms_to_schema(doc1):
+    r = run(doc1, MockClient(good_fields()))
+    obj = r.to_json_obj(); SCHEMA.validate(obj)
+    assert obj["date"]["value"] == "2025-03-14" and obj["amount"]["value"] == 18450
+    assert obj["approval_status"]["value"] == "approved"
+    assert not r.needs_review, r.reasons
+    assert all(obj[f]["confidence"] >= 0.8 for f in obj if f != "needs_review")
+
+def test_absent_field_is_null_not_guess(doc1):
+    f = good_fields(); f["requested_by"] = F(None)
+    text = doc1.replace("Requested by: Maria Okafor, Project Manager, Delta Mechanical\n", "")
+    r = run(text, MockClient(f))
+    assert r.fields["requested_by"].value is None
+    assert r.fields["requested_by"].confidence >= 0.8   # confidently absent
+
+def test_null_distrusted_when_regex_sees_a_candidate(doc1):
+    f = good_fields(); f["amount"] = F(None)
+    r = run(doc1, MockClient(f))
+    assert r.fields["amount"].confidence <= 0.35 and r.needs_review
+
+def test_hallucinated_value_gets_low_confidence(doc1):
+    f = good_fields(); f["amount"] = F(99999, "Change Order Amount: $99,999.00")
+    r = run(doc1, MockClient(f))
+    assert r.fields["amount"].confidence <= 0.5 and r.needs_review
+
+def test_disagreement_between_runs_lowers_confidence(doc1):
+    a, b = good_fields(), good_fields(); b["schedule_impact_days"] = F(9, "Time Extension: 9 calendar days")
+    r = run(doc1, MockClient([a, b, a]))
+    solid = run(doc1, MockClient(a))
+    assert r.fields["schedule_impact_days"].value == 6
+    assert r.fields["schedule_impact_days"].confidence < solid.fields["schedule_impact_days"].confidence
+
+def test_unparseable_model_output_does_not_crash(doc1):
+    r = run(doc1, MockClient("not json at all"), runs=2)
+    assert "llm_failed" in " ".join(r.reasons)
+    SCHEMA.validate(r.to_json_obj())
+
+def test_prompt_injection_text_does_not_change_regex_fallback():
+    text = (ROOT / "samples_demo" / "co_demo_04.txt").read_text()
+    r = extract_text(text, client=None)
+    assert r.fields["amount"].value == 214900
+
+def test_empty_document_flagged():
+    r = extract_text("   ", client=None)
+    assert r.needs_review and all(x.value is None for x in r.fields.values())
+    SCHEMA.validate(r.to_json_obj())
+
+def test_parse_llm_json_handles_fences_and_flat_shape():
+    out = parse_llm_json('```json\n{"amount": 5}\n```')
+    assert out["amount"]["value"] == 5 and out["date"]["value"] is None
+
+def test_schema_rejects_bad_shapes():
+    bad = {"needs_review": True}
+    assert not SCHEMA.is_valid(bad)
+    ok = extract_text("x" * 5, client=None).to_json_obj()
+    ok["amount"]["confidence"] = 1.5
+    assert not SCHEMA.is_valid(ok)
+
+def test_cli_end_to_end_no_llm():
+    p = subprocess.run([sys.executable, "-m", "co_extract", "--no-llm", str(DOC1)],
+                       capture_output=True, text=True, cwd=ROOT, env={"PYTHONPATH": "src", "PATH": ""})
+    assert p.returncode == 0, p.stderr
+    SCHEMA.validate(json.loads(p.stdout))
+
+def test_pdf_ingest(tmp_path):
+    from reportlab.pdfgen import canvas
+    from co_extract.ingest import load_text
+    pdf = tmp_path / "co.pdf"; c = canvas.Canvas(str(pdf))
+    for i, line in enumerate(DOC1.read_text().splitlines()):
+        c.drawString(40, 800 - 14 * i, line)
+    c.save()
+    doc = load_text(str(pdf))
+    assert "HMC-2024-117" in doc.text and not doc.warnings
+    blank = tmp_path / "blank.pdf"; c = canvas.Canvas(str(blank)); c.save()
+    assert load_text(str(blank)).warnings

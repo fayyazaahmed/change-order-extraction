@@ -1,0 +1,40 @@
+{
+  "project_name": {
+    "value": "Northline Rail Depot Expansion",
+    "confidence": 0.85
+  },
+  "contract_number": {
+    "value": "NRD-2023-88",
+    "confidence": 0.85
+  },
+  "change_order_number": {
+    "value": "CO-031",
+    "confidence": 0.85
+  },
+  "date": {
+    "value": "2025-06-09",
+    "confidence": 0.85
+  },
+  "requested_by": {
+    "value": "Tom Alvarez, Superintendent",
+    "confidence": 0.85
+  },
+  "description": {
+    "value": "Additional excavation and disposal of contaminated soil at Bay 2.",
+    "confidence": 0.85
+  },
+  "amount": {
+    "value": 214900,
+    "confidence": 0.85
+  },
+  "schedule_impact_days": {
+    "value": 14,
+    "confidence": 0.85
+  },
+  "approval_status": {
+    "value": "approved",
+    "confidence": 0.85
+  },
+  "needs_review": false,
+  "review_reasons": []
+}

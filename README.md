@@ -1,0 +1,37 @@
+# Change-order extraction pipeline
+
+Messy change order (PDF or pasted text) -> validated JSON, one object per document.
+
+## Run locally
+
+```bash
+unzip change-order-extractor.zip && cd change-order-extractor
+make install                      # creates .venv, installs deps (Python 3.10+)
+cp .env.example .env              # then edit .env (git-ignored)
+#   LLM_API_KEY=<your key>   LLM_BASE_URL=<any OpenAI-compatible URL>   LLM_MODEL=<model>
+
+make extract FILE=samples/co_01.pdf        # JSON on stdout, diagnostics on stderr
+cat pasted.txt | make extract FILE=-       # pasted text via stdin
+make samples                               # runs every file in samples/ -> outputs/*.json
+make test                                  # 20 tests, no API key needed (LLM is mocked)
+make demo                                  # offline regex baseline on synthetic docs
+make check-secrets                         # scans tree + git history for keys
+```
+No `make` (e.g. Windows)? Use WSL, or: `set PYTHONPATH=src` then `python -m co_extract <file>`.
+Without `LLM_API_KEY` the tool falls back to the regex extractor and says so on stderr.
+Flags: `--runs N` (LLM samples, default 3), `--explain` (adds `review_reasons`), `--no-llm`.
+
+## Output
+Schema: `schema/change_order.schema.json` (JSON Schema 2020-12). Every output is validated
+against it before printing. Fields: project_name, contract_number, change_order_number, date
+(ISO), requested_by, description, amount (increase +, decrease -), schedule_impact_days,
+approval_status (approved|pending|rejected), each `{"value", "confidence"}`, plus `needs_review`.
+
+## Layout
+`src/co_extract/`: ingest (PDF/text) | extract (orchestration, prompt) | normalize (dates, money,
+days, status) | confidence | validate (range + cross-field rules) | heuristic (regex hints/baseline)
+| llm (OpenAI-compatible client). `scripts/calibrate.py` measures calibration against labels.
+
+## Add the 6 provided samples
+Copy them to `samples/`, run `make samples`, commit `outputs/`. For calibration, write
+`labels/<same-stem>.json` (true value per field, null if absent) and run `make calibrate`.

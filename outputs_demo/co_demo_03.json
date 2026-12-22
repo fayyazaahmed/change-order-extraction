@@ -1,0 +1,43 @@
+{
+  "project_name": {
+    "value": "Westgate Parking Structure",
+    "confidence": 0.85
+  },
+  "contract_number": {
+    "value": null,
+    "confidence": 0.74
+  },
+  "change_order_number": {
+    "value": null,
+    "confidence": 0.74
+  },
+  "date": {
+    "value": "2025-06-02",
+    "confidence": 0.85
+  },
+  "requested_by": {
+    "value": null,
+    "confidence": 0.74
+  },
+  "description": {
+    "value": "Remove and replace damaged post-tension anchors at gridline C-4 after inspection report dated May 20.",
+    "confidence": 0.85
+  },
+  "amount": {
+    "value": 52300,
+    "confidence": 0.85
+  },
+  "schedule_impact_days": {
+    "value": null,
+    "confidence": 0.74
+  },
+  "approval_status": {
+    "value": null,
+    "confidence": 0.74
+  },
+  "needs_review": true,
+  "review_reasons": [
+    "missing_key_field: change_order_number not found",
+    "missing_key_field: contract_number not found"
+  ]
+}

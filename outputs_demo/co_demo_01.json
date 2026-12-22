@@ -1,0 +1,40 @@
+{
+  "project_name": {
+    "value": "Harborview Medical Center - Phase 2",
+    "confidence": 0.85
+  },
+  "contract_number": {
+    "value": "HMC-2024-117",
+    "confidence": 0.85
+  },
+  "change_order_number": {
+    "value": "007",
+    "confidence": 0.85
+  },
+  "date": {
+    "value": "2025-03-14",
+    "confidence": 0.85
+  },
+  "requested_by": {
+    "value": "Maria Okafor, Project Manager, Delta Mechanical",
+    "confidence": 0.85
+  },
+  "description": {
+    "value": "Furnish and install two additional fire dampers at the Level 3 east corridor per RFI 112 and Architect's Supplemental Instruction ASI-09.",
+    "confidence": 0.85
+  },
+  "amount": {
+    "value": 18450,
+    "confidence": 0.85
+  },
+  "schedule_impact_days": {
+    "value": 6,
+    "confidence": 0.85
+  },
+  "approval_status": {
+    "value": "approved",
+    "confidence": 0.85
+  },
+  "needs_review": false,
+  "review_reasons": []
+}

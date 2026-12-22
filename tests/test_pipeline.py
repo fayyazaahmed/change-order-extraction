@@ -86,3 +86,12 @@ def test_pdf_ingest(tmp_path):
     assert "HMC-2024-117" in doc.text and not doc.warnings
     blank = tmp_path / "blank.pdf"; c = canvas.Canvas(str(blank)); c.save()
     assert load_text(str(blank)).warnings
+
+def test_pdf_annotation_text_is_ingested():
+    # CO-04 is a blank AIA form whose values are typed FreeText annotations
+    from co_extract.ingest import load_text
+    p = ROOT / "samples" / "CO-04.pdf"
+    if not p.exists():
+        import pytest; pytest.skip("sample not present")
+    t = load_text(str(p)).text
+    assert "(18,542.00)" in t and "ENDUR CONTRACTORS" in t

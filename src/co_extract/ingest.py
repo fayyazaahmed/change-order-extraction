@@ -24,13 +24,43 @@ def _clean(text: str) -> str:
     return text.strip()
 
 
+def _annotation_lines(reader, page_index: int) -> list[str]:
+    """Typed text stored as FreeText / form-widget annotations (common on filled AIA forms).
+
+    Plain text extraction misses these, so a filled-in G701 would look blank.
+    Returned top-to-bottom, left-to-right.
+    """
+    items = []
+    try:
+        annots = reader.pages[page_index].get("/Annots") or []
+    except Exception:  # noqa: BLE001
+        return []
+    for a in annots:
+        try:
+            a = a.get_object()
+            val = a.get("/Contents") or a.get("/V")
+            if not val or str(a.get("/Subtype")) not in ("/FreeText", "/Widget", "/Text"):
+                continue
+            x0, y0, x1, y1 = [float(v) for v in a.get("/Rect")]
+            items.append((-max(y0, y1), min(x0, x1), str(val).replace("\r", " ").strip()))
+        except Exception:  # noqa: BLE001
+            continue
+    return [t for _, _, t in sorted(items) if t]
+
+
 def _pdf_text(path: Path) -> str:
     import pdfplumber
+    from pypdf import PdfReader
 
+    reader = PdfReader(str(path))
     parts: list[str] = []
     with pdfplumber.open(str(path)) as pdf:
-        for page in pdf.pages:
-            parts.append(page.extract_text() or "")
+        for i, page in enumerate(pdf.pages):
+            block = page.extract_text() or ""
+            notes = _annotation_lines(reader, i)
+            if notes:
+                block += "\n[typed/annotation text on this page, top to bottom]\n" + "\n".join(notes)
+            parts.append(block)
     return "\n\n".join(parts)
 
 

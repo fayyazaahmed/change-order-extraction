@@ -32,6 +32,10 @@ approval_status (approved|pending|rejected), each `{"value", "confidence"}`, plu
 days, status) | confidence | validate (range + cross-field rules) | heuristic (regex hints/baseline)
 | llm (OpenAI-compatible client). `scripts/calibrate.py` measures calibration against labels.
 
+## Notes on the 6 provided samples
+- `samples/CO-04.pdf` is a blank AIA G701 whose values are typed *annotations*; ingestion reads those. It also bundles 4 PCO sheets besides the main change order (a known failure mode).
+- `CO-03.pdf` is an OCR'd scan (noisy text layer), `CO-05.pdf` is a council agenda bill, not a form.
+
 ## Add the 6 provided samples
 Copy them to `samples/`, run `make samples`, commit `outputs/`. For calibration, write
 `labels/<same-stem>.json` (true value per field, null if absent) and run `make calibrate`.

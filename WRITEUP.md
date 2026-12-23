@@ -23,3 +23,11 @@ The weights are a design choice, not fitted. `scripts/calibrate.py` compares out
 - Status words in boilerplate ("when approved...") can mislead both the model and the regex hint.
 - Cost/latency: 3 LLM calls per document (`--runs 1` trades confidence quality for cost).
 - Documents longer than 40k characters are truncated (flagged).
+
+## Future scope (deliberately out of the 4-5 hour budget)
+- **OCR**: render image-only pages and OCR them (Tesseract), or send page images to a vision-capable model. Today a scan with no text layer returns all-null + `needs_review`; a PDF mixing text and image-only pages is not flagged per page.
+- **Ingest redundancy**: a second, independent text extractor (e.g. poppler/pypdf layout) and agreement between ingest variants as a confidence signal; catches column misordering.
+- **Arithmetic cross-check**: original contract sum + net change = new contract sum, when all three appear.
+- **Multi-change-order bundles** (like CO-04, which also holds four PCO sheets): detect and extract the controlling change order explicitly.
+- **Larger input limit / chunking** than 40k characters.
+- **Calibration at scale**: fit/verify confidence weights on far more than 6 labelled documents.

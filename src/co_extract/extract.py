@@ -11,11 +11,11 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from .confidence import (SINGLE_RUN_AGREEMENT, grounding, score_non_null, score_null)
+from .confidence import (SINGLE_RUN_AGREEMENT, grounding, score_non_null, score_null, value_score)
 from .heuristic import Hint, heuristic_extract
 from .ingest import MIN_CHARS
 from .llm import LLMClient
-from .normalize import FIELDS, Norm, normalize_field
+from .normalize import FIELDS, Norm, normalize_field, norm_text
 from .validate import validate
 
 MAX_CHARS = 40_000
@@ -49,13 +49,11 @@ def build_user_prompt(text: str) -> str:
 def parse_llm_json(raw: str) -> dict[str, dict[str, Any]]:
     s = raw.strip()
     s = re.sub(r"^```(?:json)?\s*|\s*```$", "", s)
-    try:
-        obj = json.loads(s)
-    except json.JSONDecodeError:
-        a, b = s.find("{"), s.rfind("}")
-        if a == -1 or b <= a:
-            raise
-        obj = json.loads(s[a: b + 1])
+    start = s.find("{")
+    if start == -1:
+        raise ValueError("no JSON object in model output")
+    # raw_decode reads the first complete object and ignores trailing text / a second object
+    obj, _ = json.JSONDecoder().raw_decode(s[start:])
     fields = obj.get("fields", obj) if isinstance(obj, dict) else {}
     out: dict[str, dict[str, Any]] = {}
     for f in FIELDS:
@@ -161,6 +159,14 @@ def extract_text(text: str, client: LLMClient | None = None, runs: int = 3,
         norm, evidence, _ = members[0]
         self_conf = sum(m[2] for m in members) / len(members)
         any_unparsed = any(not p[0].ok for p in per_run)
+
+        if norm.value is not None and value_score(f, norm.value, text, norm_text(text)) == 0.0:
+            # GUARDRAIL: a value that cannot be found in the document is a guess. Drop it.
+            reasons.append(f"ungrounded_value_dropped: {f}: model said {norm.value!r} but it does not "
+                           "occur in the document; set to null")
+            results[f] = FieldResult(None, 0.3, ["ungrounded_value_dropped"])
+            values[f] = None
+            continue
 
         if norm.value is None:
             conf = score_null(agreement, hints.get(f) is not None, parse_ok=not any_unparsed)

@@ -14,7 +14,7 @@ MIN_DATE = date(1990, 1, 1)
 MAX_ABS_AMOUNT = 1e9
 DAYS_RANGE = (-365, 1095)
 
-_DEC = re.compile(r"\b(deductive|deduct(?:ion|ed)?|credit(?:ed)?|decrease[sd]?|reduction|reduced?)\b|\bsavings\b", re.I)
+_DEC = re.compile(r"\b(deductive|deduct(?:ion|ed)?|(?<!or )credit(?:ed)?|decrease[sd]?|reduction|reduced?)\b|\bsavings\b", re.I)
 _INC = re.compile(r"\b(additive|increase[sd]?|add(?:ed|itional)?\s+(?:cost|charge|compensation))\b", re.I)
 _MONEY_LINE = re.compile(r"(amount|price|sum|cost|total|\$|€|£)", re.I)
 _NO_COST = re.compile(r"\b(no\s+(?:additional\s+)?(?:cost|charge)|time[- ]only|time extension only|at no cost)\b", re.I)

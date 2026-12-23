@@ -104,3 +104,42 @@ def test_bare_days_number_grounded_but_not_fully():
     t2 = "Time: [[90]]"
     assert value_score("schedule_impact_days", 90, t2, norm_text(t2)) == 0.5
     assert value_score("schedule_impact_days", 45, t2, norm_text(t2)) == 0.0
+
+
+# ---- guardrails found while auditing the real samples -------------------------------------
+def _real(n):
+    from co_extract.ingest import load_text
+    p = ROOT / "samples" / f"CO-0{n}.pdf"
+    if not p.exists():
+        import pytest; pytest.skip("sample not present")
+    return load_text(str(p)).text
+
+def test_inferred_status_is_dropped_to_null():
+    # CO-05 never states a status; a model that says "pending" is guessing.
+    text = _real(5)
+    f = good_fields(); f["approval_status"] = F("pending", "APPROVALS (not valid until signed by Agency)")
+    r = run(text, MockClient(f))
+    assert r.fields["approval_status"].value is None
+    assert any(x.startswith("ungrounded_value_dropped: approval_status") for x in r.reasons) and r.needs_review
+
+def test_invented_amount_is_dropped():
+    r = run(_real(1), MockClient({**good_fields(), "amount": F(2000000, "Amount: $2,000,000")}))
+    assert r.fields["amount"].value is None and r.needs_review
+
+def test_model_output_with_trailing_text_still_parses():
+    out = parse_llm_json('{"fields": {"amount": {"value": 5}}}\n\nHope this helps! {"x": 1}')
+    assert out["amount"]["value"] == 5
+
+def test_unchanged_contract_time_is_grounded_zero():
+    from co_extract.confidence import value_score
+    from co_extract.normalize import norm_text
+    t = "The Contract Time will be unchanged"
+    assert value_score("schedule_impact_days", 0, t, norm_text(t)) == 1.0
+
+def test_boilerplate_cost_or_credit_does_not_flag_sign():
+    from co_extract.validate import sign_cue
+    assert sign_cue("1. Cost or credit equal to or exceeding $500,000.\nAmount: $780,000") is None
+
+def test_confidence_never_reaches_one(doc1):
+    r = run(doc1, MockClient(good_fields()))
+    assert max(x.confidence for x in r.fields.values()) <= 0.99

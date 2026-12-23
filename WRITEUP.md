@@ -6,8 +6,9 @@
 3. **Normalise**: dates -> ISO (month-first assumed for 03/04/2025, flagged as ambiguous), money incl. `($7,200)` -> -7200, days, status enum. Unparseable model output becomes null + review, never a guess.
 4. **Vote**: normalised values are voted across samples.
 5. **Confidence** (see `confidence.py`): 0.40 grounding + 0.35 agreement + 0.15 model self-report + 0.10 format. Grounding = the value and the quote really occur in the source text (an amount the model computed itself is not in the text, so it is capped at 0.5). Null fields get high confidence only if samples agree AND an independent regex extractor sees no labelled candidate.
-6. **Validate**: date range, amount/day ranges, sign vs. deduct/credit wording, "no cost"/"no change in time" vs. values, approved-without-date, CO number == contract number, missing key fields (CO number, contract number, amount).
-7. `needs_review` = any validation issue OR any field below 0.7 (value or suspected-absent).
+6. **Hard guardrail**: any non-null value that cannot be found in the document text (amount, date, ID, status, quote...) is dropped to null with an `ungrounded_value_dropped` review reason. The prompt asks the model not to guess; this enforces it in code. Limit: it cannot catch a wrong value that *does* appear in the text (e.g. the wrong one of several amounts).
+7. **Validate**: date range, amount/day ranges, sign vs. deduct/credit wording, "no cost"/"no change in time" vs. values, approved-without-date, CO number == contract number, missing key fields (CO number, contract number, amount).
+8. `needs_review` = any validation issue OR any field below 0.7 (value or suspected-absent).
 
 ## How I know confidence means something
 The weights are a design choice, not fitted. `scripts/calibrate.py` compares outputs to hand labels and prints accuracy per confidence bucket, ECE, and how many documents with a wrong field were flagged. 

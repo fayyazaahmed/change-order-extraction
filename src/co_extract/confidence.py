@@ -65,6 +65,8 @@ def value_score(field: str, value, text: str, text_norm: str) -> float:
             return 1.0
         if v == 0 and re.search(r"\b(no|zero|none)\b[^\n]{0,40}\b(change|impact|extension|time|days?)\b", text, re.I):
             return 1.0
+        if v == 0 and re.search(r"\b(?:will be|is|are|remains?)\s+(?:\w+\s+){0,2}unchanged\b", text, re.I):
+            return 1.0
         if re.search(rf"(?<![\d.,$]){v}(?![\d,]|\.\d)", text):
             return 0.5  # the number occurs, but not visibly attached to "days"
         return 0.0
@@ -85,7 +87,7 @@ def score_non_null(g: float, agreement: float, self_conf: float, fmt: float, par
         c = min(c, 0.5)
     if not parse_ok:
         c = min(c, 0.3)
-    return round(max(0.0, min(1.0, c)), 2)
+    return round(max(0.0, min(0.99, c)), 2)  # never claim certainty
 
 
 def score_null(agreement: float, hint_present: bool, parse_ok: bool = True) -> float:

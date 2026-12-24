@@ -12,7 +12,27 @@ class LLMError(RuntimeError):
 
 
 class LLMClient(Protocol):
+    def complete(self, system: str, user: str, temperature: float = 0.0) -> str: ...
+
+
+class OpenAICompatClient:
+    def __init__(self, api_key: str | None = None, base_url: str | None = None,
+                 model: str | None = None) -> None:
+        from openai import OpenAI
+
+        api_key = api_key or os.environ.get("LLM_API_KEY")
+        if not api_key:
+            raise LLMError("LLM_API_KEY is not set")
+        self.model = model or os.environ.get("LLM_MODEL", "gpt-4o-mini")
+        self._client = OpenAI(
+            api_key=api_key,
+            base_url=base_url or os.environ.get("LLM_BASE_URL") or None,
+            timeout=90,
+            max_retries=1,
+        )
+
     def _create(self, **kw):
+        """Call the API; on HTTP 429 wait (Retry-After if given, else exponential) and retry."""
         import openai
 
         attempts = int(os.environ.get("CO_RATE_LIMIT_RETRIES", "6"))

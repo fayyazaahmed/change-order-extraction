@@ -46,27 +46,36 @@ async def extract(
     if not data:
         raise HTTPException(400, "The uploaded file is empty.")
 
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
+    # Windows cannot reopen a temp file that is still open, so write it,
+    # close it, read it back, then delete it ourselves.
+    tmp = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
+    try:
         tmp.write(data)
-        tmp.flush()
+        tmp.close()
         doc = load_text(tmp.name)
+    finally:
+        tmp.close()
+        Path(tmp.name).unlink(missing_ok=True)
 
-    client = None
-    if llm_api_key.strip():
-        from co_extract.llm import OpenAICompatClient
+    try:
+        client = None
+        if llm_api_key.strip():
+            from co_extract.llm import OpenAICompatClient
 
-        client = OpenAICompatClient(
-            api_key=llm_api_key.strip(),
-            base_url=llm_base_url.strip() or None,
-            model=llm_model.strip() or None,
+            client = OpenAICompatClient(
+                api_key=llm_api_key.strip(),
+                base_url=llm_base_url.strip() or None,
+                model=llm_model.strip() or None,
+            )
+
+        result = extract_text(
+            doc.text,
+            client=client,
+            runs=3 if client else 1,
+            ingest_warnings=doc.warnings,
         )
-
-    result = extract_text(
-        doc.text,
-        client=client,
-        runs=3 if client else 1,
-        ingest_warnings=doc.warnings,
-    )
+    except Exception as exc:  # return JSON the page can show, not a bare 500
+        raise HTTPException(500, f"Extraction failed: {exc}") from exc
     return result.to_json_obj(explain=True)
 
 

@@ -19,7 +19,15 @@ form.addEventListener("submit", async (event) => {
 
   try {
     const response = await fetch("/api/extract", { method: "POST", body });
-    const data = await response.json();
+    const text = await response.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(
+        `Server error (${response.status}). Check the terminal running uvicorn for the traceback.`
+      );
+    }
     if (!response.ok) {
       throw new Error(data.detail || `Request failed (${response.status})`);
     }

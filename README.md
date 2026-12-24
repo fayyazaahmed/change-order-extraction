@@ -24,7 +24,7 @@ Flags: `--runs N` (LLM samples, default 3), `--explain` (adds `review_reasons`),
 ## Output
 Schema: `schema/change_order.schema.json` (JSON Schema 2020-12). Every output is validated
 against it before printing. Fields: project_name, contract_number, change_order_number, date
-(ISO), requested_by, description, amount (increase +, decrease -), schedule_impact_days,
+(MM/DD/YYYY by default; `CO_DATE_FORMAT=iso` for YYYY-MM-DD), requested_by, description, amount (increase +, decrease -), schedule_impact_days,
 approval_status (approved|pending|rejected), each `{"value", "confidence"}`, plus `needs_review`.
 
 ## Layout

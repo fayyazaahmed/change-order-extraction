@@ -8,7 +8,7 @@ import json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from co_extract.normalize import FIELDS, norm_text  # noqa: E402
+from co_extract.normalize import FIELDS, norm_text, parse_date  # noqa: E402
 
 BUCKETS = [(0, .5), (.5, .7), (.7, .85), (.85, 1.01)]
 
@@ -16,6 +16,8 @@ BUCKETS = [(0, .5), (.5, .7), (.7, .85), (.85, 1.01)]
 def match(field, pred, truth):
     if pred is None or truth is None:
         return pred is None and truth is None
+    if field == "date":
+        return parse_date(str(pred))[0] == parse_date(str(truth))[0]
     if field == "amount":
         return abs(float(pred) - float(truth)) < 0.01
     if field in ("description", "requested_by", "project_name"):

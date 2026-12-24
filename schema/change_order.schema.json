@@ -91,8 +91,8 @@
             "string",
             "null"
           ],
-          "format": "date",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          "pattern": "^(\\d{2}/\\d{2}/\\d{4}|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "MM/DD/YYYY by default (CO_DATE_FORMAT=iso gives YYYY-MM-DD)"
         },
         "confidence": {
           "type": "number",

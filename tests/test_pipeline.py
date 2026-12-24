@@ -14,7 +14,7 @@ def run(doc, client, runs=3, **kw):
 def test_happy_path_conforms_to_schema(doc1):
     r = run(doc1, MockClient(good_fields()))
     obj = r.to_json_obj(); SCHEMA.validate(obj)
-    assert obj["date"]["value"] == "2025-03-14" and obj["amount"]["value"] == 18450
+    assert obj["date"]["value"] == "03/14/2025" and obj["amount"]["value"] == 18450
     assert obj["approval_status"]["value"] == "approved"
     assert not r.needs_review, r.reasons
     assert all(obj[f]["confidence"] >= 0.8 for f in obj if f != "needs_review")
@@ -172,3 +172,12 @@ def test_rate_limit_is_retried(monkeypatch):
 
     monkeypatch.setattr(c._client.chat.completions, "create", fake)
     assert c._create(model="m", messages=[]) == "ok" and calls["n"] == 3
+
+
+def test_date_format_switch(doc1, monkeypatch):
+    r = run(doc1, MockClient(good_fields()))
+    assert r.fields["date"].value == "2025-03-14"            # internal value stays ISO
+    assert r.to_json_obj()["date"]["value"] == "03/14/2025"   # default output
+    monkeypatch.setenv("CO_DATE_FORMAT", "iso")
+    obj = r.to_json_obj(); SCHEMA.validate(obj)
+    assert obj["date"]["value"] == "2025-03-14"

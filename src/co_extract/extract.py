@@ -89,6 +89,14 @@ def run_llm(client: LLMClient, text: str, runs: int) -> tuple[list[dict], list[s
     return samples, errors
 
 
+def format_date(iso: str | None) -> str | None:
+    """Internal dates are ISO (YYYY-MM-DD). CO_DATE_FORMAT=us (default) prints MM/DD/YYYY; =iso keeps ISO."""
+    if iso is None or os.environ.get("CO_DATE_FORMAT", "us").strip().lower() == "iso":
+        return iso
+    y, m, d = iso.split("-")
+    return f"{m}/{d}/{y}"
+
+
 @dataclass
 class FieldResult:
     value: Any
@@ -103,7 +111,8 @@ class Extraction:
     reasons: list[str]
 
     def to_json_obj(self, explain: bool = False) -> dict[str, Any]:
-        out: dict[str, Any] = {f: {"value": r.value, "confidence": r.confidence}
+        out: dict[str, Any] = {f: {"value": format_date(r.value) if f == "date" else r.value,
+                                   "confidence": r.confidence}
                                for f, r in self.fields.items()}
         out["needs_review"] = self.needs_review
         if explain:

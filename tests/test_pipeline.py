@@ -153,16 +153,22 @@ def test_money_amount_is_not_accepted_as_contract_number(doc1):
     assert any(x.startswith("id_looks_like_amount_dropped") for x in r.reasons) and r.needs_review
 
 def test_rate_limit_is_retried(monkeypatch):
-    import openai, httpx
+    import openai
     from co_extract.llm import OpenAICompatClient
+
+    class FakeRateLimit(Exception):
+        response = None
+
+    monkeypatch.setattr(openai, "RateLimitError", FakeRateLimit)
     monkeypatch.setattr("time.sleep", lambda s: None)
     c = OpenAICompatClient(api_key="k", base_url="http://x", model="m")
     calls = {"n": 0}
+
     def fake(**kw):
         calls["n"] += 1
         if calls["n"] < 3:
-            req = httpx.Request("POST", "http://x")
-            raise openai.RateLimitError("429", response=httpx.Response(429, request=req), body=None)
+            raise FakeRateLimit("429")
         return "ok"
+
     monkeypatch.setattr(c._client.chat.completions, "create", fake)
     assert c._create(model="m", messages=[]) == "ok" and calls["n"] == 3

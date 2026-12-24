@@ -1,0 +1,43 @@
+{
+  "project_name": {
+    "value": "US 101/N of SR 107 Stabilize Slope",
+    "confidence": 0.99
+  },
+  "contract_number": {
+    "value": "009430",
+    "confidence": 0.99
+  },
+  "change_order_number": {
+    "value": "2",
+    "confidence": 0.88
+  },
+  "date": {
+    "value": "10/14/2019",
+    "confidence": 0.99
+  },
+  "requested_by": {
+    "value": null,
+    "confidence": 0.3
+  },
+  "description": {
+    "value": "This change order provides the Contractor compensation for additional effort associated with loose rip rap obstructions encountered during the drilling of shafts and schedule recovery to achieve completion of the drilled shaft work no later than October 31, 2019 and completion of the embankment no later than November 5, 2019.",
+    "confidence": 0.99
+  },
+  "amount": {
+    "value": 780000,
+    "confidence": 0.99
+  },
+  "schedule_impact_days": {
+    "value": 20,
+    "confidence": 0.99
+  },
+  "approval_status": {
+    "value": "approved",
+    "confidence": 0.98
+  },
+  "needs_review": true,
+  "review_reasons": [
+    "ungrounded_value_dropped: requested_by: model said \"Rožnlin's, Inc.\" but it does not occur in the document; set to null",
+    "low_confidence: requested_by (absent?) = 0.3 < 0.7"
+  ]
+}

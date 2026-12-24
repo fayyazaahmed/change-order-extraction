@@ -1,0 +1,42 @@
+{
+  "project_name": {
+    "value": "24-216 Bridge 158",
+    "confidence": 0.99
+  },
+  "contract_number": {
+    "value": null,
+    "confidence": 0.95
+  },
+  "change_order_number": {
+    "value": "1",
+    "confidence": 0.99
+  },
+  "date": {
+    "value": "10/16/2026",
+    "confidence": 0.99
+  },
+  "requested_by": {
+    "value": "Hoosier Pride Excavating Inc.",
+    "confidence": 0.99
+  },
+  "description": {
+    "value": "Overrun and Underrun explanations. Guardrail design error.",
+    "confidence": 0.88
+  },
+  "amount": {
+    "value": -17180.23,
+    "confidence": 0.99
+  },
+  "schedule_impact_days": {
+    "value": 0,
+    "confidence": 0.99
+  },
+  "approval_status": {
+    "value": null,
+    "confidence": 0.72
+  },
+  "needs_review": true,
+  "review_reasons": [
+    "missing_key_field: contract_number not found"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "project_name": {
+    "value": "Active Adult Center",
+    "confidence": 0.99
+  },
+  "contract_number": {
+    "value": "24-102",
+    "confidence": 0.99
+  },
+  "change_order_number": {
+    "value": "SIX",
+    "confidence": 0.99
+  },
+  "date": {
+    "value": "09/27/2024",
+    "confidence": 0.99
+  },
+  "requested_by": {
+    "value": null,
+    "confidence": 0.95
+  },
+  "description": {
+    "value": "PR-05 Parking area changes",
+    "confidence": 0.99
+  },
+  "amount": {
+    "value": 77583,
+    "confidence": 0.99
+  },
+  "schedule_impact_days": {
+    "value": null,
+    "confidence": 0.95
+  },
+  "approval_status": {
+    "value": "approved",
+    "confidence": 0.98
+  },
+  "needs_review": false,
+  "review_reasons": []
+}

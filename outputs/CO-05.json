@@ -1,0 +1,48 @@
+{
+  "project_name": {
+    "value": "SR 530 Utility Crossing",
+    "confidence": 0.99
+  },
+  "contract_number": {
+    "value": null,
+    "confidence": 0.95
+  },
+  "change_order_number": {
+    "value": "2",
+    "confidence": 0.99
+  },
+  "date": {
+    "value": "11/05/2025",
+    "confidence": 0.95
+  },
+  "requested_by": {
+    "value": "Bryan Terry",
+    "confidence": 0.88
+  },
+  "description": {
+    "value": "Project IT24.7 – SR530 utility crossing fiber installation. Change order No. 2 to include WSST.",
+    "confidence": 0.69
+  },
+  "amount": {
+    "value": 1097.27,
+    "confidence": 0.99
+  },
+  "schedule_impact_days": {
+    "value": null,
+    "confidence": 0.3
+  },
+  "approval_status": {
+    "value": null,
+    "confidence": 0.3
+  },
+  "needs_review": true,
+  "review_reasons": [
+    "date: ambiguous_date",
+    "ungrounded_value_dropped: schedule_impact_days: model said 0 but it does not occur in the document; set to null",
+    "ungrounded_value_dropped: approval_status: model said 'pending' but it does not occur in the document; set to null",
+    "missing_key_field: contract_number not found",
+    "low_confidence: description (value) = 0.69 < 0.7",
+    "low_confidence: schedule_impact_days (absent?) = 0.3 < 0.7",
+    "low_confidence: approval_status (absent?) = 0.3 < 0.7"
+  ]
+}

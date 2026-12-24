@@ -143,3 +143,26 @@ def test_boilerplate_cost_or_credit_does_not_flag_sign():
 def test_confidence_never_reaches_one(doc1):
     r = run(doc1, MockClient(good_fields()))
     assert max(x.confidence for x in r.fields.values()) <= 0.99
+
+
+def test_money_amount_is_not_accepted_as_contract_number(doc1):
+    text = doc1 + "\nContract For: $2,548,186.00"
+    f = good_fields(); f["contract_number"] = F("$2,548,186.00", "Contract For: $2,548,186.00")
+    r = run(text, MockClient(f))
+    assert r.fields["contract_number"].value is None
+    assert any(x.startswith("id_looks_like_amount_dropped") for x in r.reasons) and r.needs_review
+
+def test_rate_limit_is_retried(monkeypatch):
+    import openai, httpx
+    from co_extract.llm import OpenAICompatClient
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    c = OpenAICompatClient(api_key="k", base_url="http://x", model="m")
+    calls = {"n": 0}
+    def fake(**kw):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            req = httpx.Request("POST", "http://x")
+            raise openai.RateLimitError("429", response=httpx.Response(429, request=req), body=None)
+        return "ok"
+    monkeypatch.setattr(c._client.chat.completions, "create", fake)
+    assert c._create(model="m", messages=[]) == "ok" and calls["n"] == 3

@@ -3,6 +3,7 @@ confidence -> validation -> needs_review."""
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from collections import Counter
@@ -32,6 +33,8 @@ Rules:
 - If a field is not stated in the document, value MUST be null and evidence null. Never infer, compute, or guess.
 - evidence: an exact, contiguous quote (max 200 chars) copied from the document that supports the value.
 - project_name, contract_number, change_order_number, requested_by: copy as written.
+- contract_number and change_order_number are identifiers (e.g. "24-102", "CO-031"). A dollar amount is never an
+  identifier; if only an amount sits next to a label like "Contract For", the identifier is null.
 - date: copy exactly as written in the document; do not reformat.
 - description: the text describing the change, copied from the document (trim to 500 chars, do not paraphrase).
 - amount: a JSON number without symbols. Increase = positive; decrease/credit/deduct = negative
@@ -75,7 +78,8 @@ def run_llm(client: LLMClient, text: str, runs: int) -> tuple[list[dict], list[s
         return parse_llm_json(client.complete(SYSTEM_PROMPT, user, t))
 
     samples, errors = [], []
-    with ThreadPoolExecutor(max_workers=max(1, runs)) as ex:
+    workers = max(1, min(runs, int(os.environ.get("CO_PARALLEL", "1"))))
+    with ThreadPoolExecutor(max_workers=workers) as ex:
         futs = [ex.submit(one, t) for t in temps]
         for f in futs:
             try:
@@ -159,6 +163,13 @@ def extract_text(text: str, client: LLMClient | None = None, runs: int = 3,
         norm, evidence, _ = members[0]
         self_conf = sum(m[2] for m in members) / len(members)
         any_unparsed = any(not p[0].ok for p in per_run)
+
+        if (f in ("contract_number", "change_order_number") and isinstance(norm.value, str)
+                and re.fullmatch(r"[$€£]\s*[\d,.]+|\d{1,3}(,\d{3})+(\.\d+)?", norm.value.strip())):
+            reasons.append(f"id_looks_like_amount_dropped: {f}: {norm.value!r} is a money amount, not an identifier")
+            results[f] = FieldResult(None, 0.3, ["id_looks_like_amount"])
+            values[f] = None
+            continue
 
         if norm.value is not None and value_score(f, norm.value, text, norm_text(text)) == 0.0:
             # GUARDRAIL: a value that cannot be found in the document is a guess. Drop it.

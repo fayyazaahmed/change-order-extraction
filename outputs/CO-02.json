@@ -21,7 +21,7 @@
   },
   "description": {
     "value": "Overrun and Underrun explanations. Guardrail design error.",
-    "confidence": 0.88
+    "confidence": 0.99
   },
   "amount": {
     "value": -17180.23,
@@ -33,7 +33,7 @@
   },
   "approval_status": {
     "value": "approved",
-    "confidence": 0.98
+    "confidence": 0.87
   },
   "needs_review": true,
   "review_reasons": [

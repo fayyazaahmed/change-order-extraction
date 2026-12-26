@@ -13,32 +13,31 @@
   },
   "date": {
     "value": "11/05/2025",
-    "confidence": 0.95
+    "confidence": 0.99
   },
   "requested_by": {
     "value": "Bryan Terry",
-    "confidence": 0.87
+    "confidence": 0.98
   },
   "description": {
-    "value": "Change order to reflect Washington State Sales Tax",
-    "confidence": 0.88
+    "value": "Project IT24.7 – SR530 utility crossing fiber installation. Change order No. 2 to include WSST.",
+    "confidence": 0.85
   },
   "amount": {
     "value": 1097.27,
-    "confidence": 0.99
+    "confidence": 0.88
   },
   "schedule_impact_days": {
     "value": 0,
-    "confidence": 0.97
+    "confidence": 0.86
   },
   "approval_status": {
     "value": null,
-    "confidence": 0.3
+    "confidence": 0.72
   },
   "needs_review": true,
   "review_reasons": [
-    "date: ambiguous_date",
-    "ungrounded_value_dropped: approval_status: model said 'pending' but it does not occur in the document; set to null",
-    "low_confidence: approval_status (absent?) = 0.3 < 0.7"
+    "samples_disagree: amount: LLM samples returned 1097.27, 1097.27, None",
+    "samples_disagree: schedule_impact_days: LLM samples returned 0, 0, None"
   ]
 }

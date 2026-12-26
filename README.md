@@ -4,7 +4,10 @@ A pipeline that turns a messy construction change order — a PDF or pasted text
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.10+ (tested on 3.11.1)
+- Core (`requirements.txt`): openai>=1.30, jsonschema>=4.20, pdfplumber>=0.11, python-dateutil>=2.9, python-dotenv>=1.0, pypdf>=4.0
+- Tests (`requirements-dev.txt`): pytest>=8.0, reportlab>=4.0
+- Web page (`backend/requirements.txt`): fastapi>=0.116, uvicorn[standard]>=0.35, python-multipart>=0.0.20
 - pip
 - Git
 - `make` (optional — only for the shortcut commands; Windows instructions are given below)
@@ -49,7 +52,7 @@ LLM_BASE_URL=https://api.openai.com/v1
 LLM_MODEL=gpt-4o-mini
 ```
 
-Any OpenAI-compatible endpoint works, so these can point at OpenAI, Azure OpenAI, Gemini, Groq, or a self-hosted model. `.env` is git-ignored — never commit a real key. If you use the web page, you can skip `.env` entirely and type the three values into the page instead; they are used for that one request only and are never stored.
+Any OpenAI-compatible endpoint works, so these can point at OpenAI, Azure OpenAI, Gemini, Groq, or a self-hosted model. Claude models can be used through Anthropic's OpenAI-compatible endpoint (`https://api.anthropic.com/v1/`); this has not been tested here. If the LLM calls fail, the tool falls back to the regex extractor and flags the result. `.env` is git-ignored — never commit a real key. The web page does not read `.env`; type the three values into the page instead. They are used for that one request only and are never stored.
 
 ## Running the Application
 
@@ -62,7 +65,7 @@ make samples                            # run every file in samples/ -> outputs/
 make demo                               # offline regex baseline on the synthetic docs
 make test                               # 39 tests, no API key needed (LLM is mocked)
 make calibrate                          # confidence calibration against labels/
-make check-secrets                      # scan the tree and git history for keys
+make check-secrets                      # scan the tree and git history for sk- style keys
 ```
 
 Useful flags: `--runs N` (LLM samples per document, default 3 — agreement across samples feeds the confidence score), `--explain` (adds `review_reasons` to the JSON), and `--no-llm` (regex-only baseline, no API calls).
@@ -112,7 +115,7 @@ change-order-extraction/
 ├── samples_demo/            # synthetic demo documents
 ├── outputs/                 # extracted JSON for the 6 samples
 ├── outputs_demo/            # extracted JSON for the demo documents
-├── labels/                  # hand labels for calibration (see scripts/calibrate.py)
+├── labels/                  # place hand labels here for calibration (see scripts/calibrate.py)
 ├── labels_demo/
 ├── scripts/                 # run_samples, calibrate, debug and label helpers
 ├── tests/
@@ -152,15 +155,16 @@ PDF / pasted text            Web upload
         JSON: {field: {value, confidence}}, needs_review
 ```
 
-The core library in `src/co_extract/` is deliberately independent of how it is invoked: the CLI and the FastAPI backend are both thin entry points over the same `extract_text` function, so the web page can never drift from the command-line behaviour. Ingestion reads more than the page text layer — filled-in values on these forms often live in PDF form-field annotations that a plain text extractor silently drops, so those are read and merged in. Extraction runs the LLM several times and cross-checks it against an independent regex extractor; agreement between samples, evidence found verbatim in the document, and arithmetic that reconciles all raise confidence, while disagreement, validation failures, or a missing core field set `needs_review`. Every output is validated against `schema/change_order.schema.json` before it is printed or returned. Numbers and dates are normalized by code, not by the model, and a field the document does not state stays `null` — the system would rather ask for review than present a confident guess.
+The core library in `src/co_extract/` is deliberately independent of how it is invoked: the CLI and the FastAPI backend are both thin entry points over the same `extract_text` function, so both share the same extraction logic. Ingestion reads more than the page text layer — filled-in values on these forms often live in PDF form-field annotations that a plain text extractor silently drops, so those are read and merged in. Extraction runs the LLM several times and cross-checks it against an independent regex extractor; confidence comes from evidence found in the document, agreement between samples, clean parsing and the model's self-estimate. Failed checks (including contract-sum arithmetic), disagreement on amount or schedule days, low confidence, or a missing core field set `needs_review`. Every output is validated against `schema/change_order.schema.json` before the CLI prints it. Numbers and dates are normalized by code, not by the model, and a field the document does not state stays `null` — the system would rather ask for review than present a confident guess.
 
 ## Future Scope
 
 The current implementation is intentionally small: one document in, one JSON object out. With more time, the highest-value improvements would be:
 
-- **Scanned-document OCR with Azure Document Intelligence.** Today ingestion relies on the PDF text layer, so a true scan with no text layer returns `needs_review` instead of values. Azure Document Intelligence (or a similar layout-aware OCR service) would read scanned and photographed change orders, return tables and key-value pairs with coordinates, and let evidence be pinned to a location on the page — which also makes human review faster, since the reviewer can be shown exactly where each value came from.
-- **A labelled evaluation set and continuous calibration.** Confidence is currently scored from agreement, evidence, and validation, and `scripts/calibrate.py` can measure it against hand labels. A larger, maintained label set — including adversarial cases like bundled PCO sheets, council agenda bills, and blank forms with typed annotations — would turn that into a measured reliability number (for example a Brier score per field) that is tracked on every change, so a prompt or model change cannot silently make the scores meaningless.
+- **Scanned-document OCR with Azure Document Intelligence.** Today ingestion relies on the PDF text layer, so a true scan with no text layer returns `needs_review` instead of values. Azure Document Intelligence, an Azure AI service in Microsoft Foundry (or a similar layout-aware OCR service), would read scanned and photographed change orders, return tables and key-value pairs with coordinates, and let evidence be pinned to a location on the page — which also makes human review faster, since the reviewer can be shown exactly where each value came from.
+- **A labelled evaluation set and continuous calibration.** Confidence is currently scored from agreement, evidence, parsing and the model's self-estimate, and `scripts/calibrate.py` can measure it against hand labels. A larger, maintained label set — including adversarial cases like bundled PCO sheets, council agenda bills, and blank forms with typed annotations — would turn that into a measured reliability number (for example a Brier score per field) that is tracked on every change, so a prompt or model change cannot silently make the scores meaningless.
 - **Human-in-the-loop review workflow.** `needs_review` is currently just a flag in the JSON. A review queue where a person sees the document beside the extracted fields, corrects values, and approves the result would close the loop — and every correction becomes a new label for calibration and, eventually, fine-tuning or prompt improvement.
 - **Batch and integration ingestion.** Real change orders arrive by email, shared drive, and project-management systems, not one upload at a time. Connectors for mailboxes and document stores, duplicate detection, and matching an extracted change order to its project and contract records would move this from a tool to part of a workflow.
 - **Enterprise deployment on Azure.** Containerize the FastAPI backend and deploy it as a managed service: Azure Container Apps or Azure Web Apps for a simple hosted version, or AKS with `kubectl` and Argo CD for GitOps-style delivery at scale. Azure API Management in front would provide authentication, rate limiting, quotas, and a published API contract; Azure Application Gateway would handle TLS termination and routing; Microsoft Entra ID would provide SSO and role-based access; and Azure Key Vault would hold LLM keys server-side so end users never handle them. With multi-tenancy, per-customer configuration, audit logging, and usage metering on top, this becomes an enterprise-grade SaaS product rather than a single-team utility.
+- **Multiple change orders in one file.** The pipeline returns one result per file. Splitting a file that holds several change orders, and choosing the main form over its attachments, is not yet handled.
 - **Observability and cost control.** Structured logging and tracing per extraction (which model, how many samples, token cost, latency, review outcome), dashboards for accuracy and review rate by document type, and model routing — a cheap model first, escalating to a stronger one only when confidence is low — would keep quality and spend visible as volume grows.

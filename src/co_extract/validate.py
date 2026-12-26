@@ -9,7 +9,7 @@ import re
 from datetime import date, timedelta
 from typing import Any
 
-KEY_FIELDS = ("change_order_number", "contract_number", "amount")
+KEY_FIELDS = ("change_order_number", "amount")  # many real change orders have no contract number
 MIN_DATE = date(1990, 1, 1)
 MAX_ABS_AMOUNT = 1e9
 DAYS_RANGE = (-365, 1095)
@@ -19,6 +19,21 @@ _INC = re.compile(r"\b(additive|increase[sd]?|add(?:ed|itional)?\s+(?:cost|charg
 _MONEY_LINE = re.compile(r"(amount|price|sum|cost|total|\$|€|£)", re.I)
 _NO_COST = re.compile(r"\b(no\s+(?:additional\s+)?(?:cost|charge)|time[- ]only|time extension only|at no cost)\b", re.I)
 _NO_TIME = re.compile(r"\bno\s+(?:change|impact|extension|adjustment)\s+(?:in|to|of)\s+(?:the\s+)?(?:contract\s+)?(?:time|schedule|duration)", re.I)
+
+
+_TOTAL = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d{2}")
+_PRIOR_SUM = re.compile(r"prior to this change|current contract (?:amount|sum|price)", re.I)
+_NEW_SUM = re.compile(r"new \(?contract|revised contract (?:amount|sum|price)|total after change", re.I)
+
+
+def _stated_total(text: str, label: re.Pattern) -> float | None:
+    """Last money-looking number on the first line carrying the label."""
+    for line in text.split("\n"):
+        if label.search(line):
+            found = _TOTAL.findall(line)
+            if found:
+                return float(found[-1].replace(",", ""))
+    return None
 
 
 def sign_cue(text: str) -> str | None:
@@ -51,6 +66,11 @@ def validate(v: dict[str, Any], text: str, today: date | None = None) -> list[st
             out.append("amount_sign_mismatch: amount is positive but the text reads like a deduction/credit")
         if amt < 0 and cue == "increase":
             out.append("amount_sign_mismatch: amount is negative but the text reads like an addition")
+
+    prior, new = _stated_total(text, _PRIOR_SUM), _stated_total(text, _NEW_SUM)
+    if amt is not None and prior is not None and new is not None and abs(prior + amt - new) > 0.01:
+        out.append(f"arithmetic_mismatch: prior sum {prior:,.2f} + change {amt:,.2f} = {prior + amt:,.2f}, "
+                   f"but the document states a new sum of {new:,.2f}")
 
     days = v.get("schedule_impact_days")
     if days is not None and not (DAYS_RANGE[0] <= days <= DAYS_RANGE[1]):

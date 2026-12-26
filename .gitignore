@@ -5,3 +5,17 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# AI assistant local files
+.claude/
+CLAUDE.local.md
+
+# temp, logs, editor and OS files
+*.tmp
+*.log
+*.bak
+*.swp
+*~
+.vscode/
+.DS_Store
+Thumbs.db

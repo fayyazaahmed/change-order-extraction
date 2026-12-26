@@ -1,43 +1,52 @@
 {
   "project_name": {
     "value": "Westgate Parking Structure",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "contract_number": {
     "value": null,
-    "confidence": 0.74
+    "confidence": 0.5
   },
   "change_order_number": {
     "value": null,
-    "confidence": 0.74
+    "confidence": 0.5
   },
   "date": {
-    "value": "2025-06-02",
-    "confidence": 0.85
+    "value": "06/02/2025",
+    "confidence": 0.5
   },
   "requested_by": {
     "value": null,
-    "confidence": 0.74
+    "confidence": 0.5
   },
   "description": {
     "value": "Remove and replace damaged post-tension anchors at gridline C-4 after inspection report dated May 20.",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "amount": {
     "value": 52300,
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "schedule_impact_days": {
     "value": null,
-    "confidence": 0.74
+    "confidence": 0.5
   },
   "approval_status": {
     "value": null,
-    "confidence": 0.74
+    "confidence": 0.5
   },
   "needs_review": true,
   "review_reasons": [
+    "regex_fallback: no LLM result; values come from label matching and are unreliable",
     "missing_key_field: change_order_number not found",
-    "missing_key_field: contract_number not found"
+    "low_confidence: project_name (value) = 0.5 < 0.7",
+    "low_confidence: contract_number (absent?) = 0.5 < 0.7",
+    "low_confidence: change_order_number (absent?) = 0.5 < 0.7",
+    "low_confidence: date (value) = 0.5 < 0.7",
+    "low_confidence: requested_by (absent?) = 0.5 < 0.7",
+    "low_confidence: description (value) = 0.5 < 0.7",
+    "low_confidence: amount (value) = 0.5 < 0.7",
+    "low_confidence: schedule_impact_days (absent?) = 0.5 < 0.7",
+    "low_confidence: approval_status (absent?) = 0.5 < 0.7"
   ]
 }

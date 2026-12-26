@@ -17,11 +17,11 @@
   },
   "requested_by": {
     "value": null,
-    "confidence": 0.72
+    "confidence": 0.95
   },
   "description": {
     "value": "PCO-01 Scope of work includes removing the sweeper piping on the roof and relocating the Easy Water System to the basement base on ASI-01. PCO-02 Scope of work includes relocating valves to the existing Chiller-3 to utilize it during the shut down and swap out of Chillers 2. Once Chiller 2 is online and fully operational, we will demo Chiller-1 and 3. PCO-03 Scope of work includes the freezing on the heating water lines due to the fact that the existing valves are defective and will not close. If we cannot close these valve to isolate the heating water system we will not be able to demo the piping according to the base scope. PCO-4 Contract Time Extension This PCO is for the contract time extension due to the additional testing of the chillers, to ensure the county is receiving the required efficiencies as proposed in the chiller submittal.",
-    "confidence": 0.87
+    "confidence": 0.88
   },
   "amount": {
     "value": -18542,
@@ -35,8 +35,6 @@
     "value": null,
     "confidence": 0.95
   },
-  "needs_review": true,
-  "review_reasons": [
-    "missing_key_field: contract_number not found"
-  ]
+  "needs_review": false,
+  "review_reasons": []
 }

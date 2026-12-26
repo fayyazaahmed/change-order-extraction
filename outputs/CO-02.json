@@ -32,11 +32,11 @@
     "confidence": 0.99
   },
   "approval_status": {
-    "value": null,
-    "confidence": 0.72
+    "value": "approved",
+    "confidence": 0.98
   },
   "needs_review": true,
   "review_reasons": [
-    "missing_key_field: contract_number not found"
+    "arithmetic_mismatch: prior sum 676,835.23 + change -17,180.23 = 659,655.00, but the document states a new sum of 643,655.00"
   ]
 }

@@ -181,3 +181,34 @@ def test_date_format_switch(doc1, monkeypatch):
     monkeypatch.setenv("CO_DATE_FORMAT", "iso")
     obj = r.to_json_obj(); SCHEMA.validate(obj)
     assert obj["date"]["value"] == "2025-03-14"
+
+
+def test_regex_fallback_is_never_confident(doc1):
+    r = extract_text(doc1, client=None)
+    assert r.needs_review and any(x.startswith("regex_fallback") for x in r.reasons)
+    assert max(x.confidence for x in r.fields.values()) <= 0.5
+
+def test_ticked_unchanged_box_grounds_zero_days():
+    r = run(_real(5), MockClient({**good_fields(), "schedule_impact_days": F(0, "Contract time is: Unchanged")}))
+    assert r.fields["schedule_impact_days"].value == 0
+    assert r.fields["schedule_impact_days"].confidence >= 0.7
+
+def test_approval_on_signature_form_needs_review():
+    r = run(_real(6), MockClient({**good_fields(), "approval_status": F("approved", "hereby accepted")}))
+    assert r.fields["approval_status"].confidence <= 0.5
+    assert any(x.startswith("approval_unverified") for x in r.reasons) and r.needs_review
+
+def test_invalid_json_is_retried_once(doc1):
+    client = MockClient(["{bad json", good_fields(), good_fields(), good_fields()])
+    r = run(doc1, client)
+    assert client.i == 4 and not r.needs_review, r.reasons
+
+def test_lost_sample_is_reported(doc1):
+    r = run(doc1, MockClient(["{bad", "{bad", good_fields(), good_fields()]))
+    assert any(x.startswith("incomplete_samples: only 2 of 3") for x in r.reasons) and r.needs_review
+
+def test_amount_disagreement_needs_review_even_if_score_is_high(doc1):
+    a, b = good_fields(), good_fields(); b["amount"] = F(6, "Time Extension: 6 calendar days")
+    r = run(doc1, MockClient([a, a, b]))
+    assert r.fields["amount"].value == 18450 and r.fields["amount"].confidence >= 0.7
+    assert any(x.startswith("samples_disagree: amount") for x in r.reasons) and r.needs_review

@@ -5,15 +5,15 @@ Messy change order (PDF or pasted text) -> validated JSON, one object per docume
 ## Run locally
 
 ```bash
-unzip change-order-extractor.zip && cd change-order-extractor
+git clone https://github.com/fayyazaahmed/change-order-extraction.git && cd change-order-extraction
 make install                      # creates .venv, installs deps (Python 3.10+)
 cp .env.example .env              # then edit .env (git-ignored)
 #   LLM_API_KEY=<your key>   LLM_BASE_URL=<any OpenAI-compatible URL>   LLM_MODEL=<model>
 
-make extract FILE=samples/co_01.pdf        # JSON on stdout, diagnostics on stderr
+make extract FILE=samples/CO-01.pdf        # JSON on stdout, diagnostics on stderr
 cat pasted.txt | make extract FILE=-       # pasted text via stdin
 make samples                               # runs every file in samples/ -> outputs/*.json
-make test                                  # 20 tests, no API key needed (LLM is mocked)
+make test                                  # no API key needed (LLM is mocked)
 make demo                                  # offline regex baseline on synthetic docs
 make check-secrets                         # scans tree + git history for keys
 ```
@@ -36,6 +36,6 @@ days, status) | confidence | validate (range + cross-field rules) | heuristic (r
 - `samples/CO-04.pdf` is a blank AIA G701 whose values are typed *annotations*; ingestion reads those. It also bundles 4 PCO sheets besides the main change order (a known failure mode).
 - `CO-03.pdf` is an OCR'd scan (noisy text layer), `CO-05.pdf` is a council agenda bill, not a form.
 
-## Add the 6 provided samples
-Copy them to `samples/`, run `make samples`, commit `outputs/`. For calibration, write
+## Regenerate outputs and calibrate
+Run `make samples` and commit `outputs/`. For calibration, write
 `labels/<same-stem>.json` (true value per field, null if absent) and run `make calibrate`.

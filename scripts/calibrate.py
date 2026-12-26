@@ -17,7 +17,7 @@ def match(field, pred, truth):
     if pred is None or truth is None:
         return pred is None and truth is None
     if field == "date":
-        return parse_date(str(pred))[0] == parse_date(str(truth))[0]
+        return parse_date(str(pred)) == parse_date(str(truth))
     if field == "amount":
         return abs(float(pred) - float(truth)) < 0.01
     if field in ("description", "requested_by", "project_name"):

@@ -1,42 +1,52 @@
 {
   "project_name": {
     "value": "Lakeside Elementary Gym Roof Replacement",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "contract_number": {
     "value": "LES-0045",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "change_order_number": {
     "value": "12",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "date": {
-    "value": "2025-03-04",
-    "confidence": 0.8
+    "value": "03/04/2025",
+    "confidence": 0.5
   },
   "requested_by": {
     "value": "R. Patel, Owner's Rep",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "description": {
     "value": "Delete the specified skylight package and substitute the standard fixed glazing panels, credit to Owner.",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "amount": {
     "value": -7200,
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "schedule_impact_days": {
     "value": 0,
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "approval_status": {
     "value": "pending",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "needs_review": true,
   "review_reasons": [
-    "date: ambiguous_date"
+    "regex_fallback: no LLM result; values come from label matching and are unreliable",
+    "date: ambiguous_date",
+    "low_confidence: project_name (value) = 0.5 < 0.7",
+    "low_confidence: contract_number (value) = 0.5 < 0.7",
+    "low_confidence: change_order_number (value) = 0.5 < 0.7",
+    "low_confidence: date (value) = 0.5 < 0.7",
+    "low_confidence: requested_by (value) = 0.5 < 0.7",
+    "low_confidence: description (value) = 0.5 < 0.7",
+    "low_confidence: amount (value) = 0.5 < 0.7",
+    "low_confidence: schedule_impact_days (value) = 0.5 < 0.7",
+    "low_confidence: approval_status (value) = 0.5 < 0.7"
   ]
 }

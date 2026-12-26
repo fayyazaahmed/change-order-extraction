@@ -21,7 +21,7 @@
   },
   "description": {
     "value": "Item #1- Replace standard valve boxes with traffic rated boxes in overflow parking, install metallic conduit at pump inlet pipe, adjust number of sprinklers and valves in response to field conditions.",
-    "confidence": 0.88
+    "confidence": 0.99
   },
   "amount": {
     "value": 1779,
@@ -35,8 +35,6 @@
     "value": null,
     "confidence": 0.95
   },
-  "needs_review": true,
-  "review_reasons": [
-    "missing_key_field: contract_number not found"
-  ]
+  "needs_review": false,
+  "review_reasons": []
 }

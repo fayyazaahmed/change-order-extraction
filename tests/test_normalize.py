@@ -10,10 +10,11 @@ def test_money_variants():
     assert nf("amount", 18450.0).value == 18450
 
 def test_dates():
-    assert parse_date("March 14, 2025")[0].isoformat() == "2025-03-14"
-    assert parse_date("14/03/2025") == (parse_date("14/03/2025")[0], False)
-    d, amb = parse_date("03/04/2025"); assert amb and d.isoformat() == "2025-03-04"
-    assert parse_date("March 5")[0] is None          # no year -> no guess
+    assert parse_date("March 14, 2025").isoformat() == "2025-03-14"
+    assert parse_date("14/03/2025").isoformat() == "2025-03-14"   # month 14 is impossible
+    assert parse_date("11/05/2025").isoformat() == "2025-11-05"   # US month-first
+    assert nf("date", "11/05/2025").notes == []
+    assert parse_date("March 5") is None             # no year -> no guess
     assert nf("date", "not a date").ok is False
 
 def test_days():

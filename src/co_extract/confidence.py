@@ -6,7 +6,7 @@ For a non-null value:
   agreement  : fraction of independent LLM samples that produced the same normalised value
                (fixed 0.7 when only one sample exists: we do not know)
   self       : the model's own 0-1 estimate (lowest weight; models are over-confident)
-  format     : parsed cleanly and unambiguously
+  format     : parsed cleanly
   caps       : grounding < 0.5 -> conf <= 0.5 ; unparseable -> conf <= 0.3
 For a null value (field absent):
     conf = 0.25 + 0.7*agreement, and <= 0.35 if the independent regex extractor found a
@@ -66,6 +66,9 @@ def value_score(field: str, value, text: str, text_norm: str) -> float:
         if v == 0 and re.search(r"\b(no|zero|none)\b[^\n]{0,40}\b(change|impact|extension|time|days?)\b", text, re.I):
             return 1.0
         if v == 0 and re.search(r"\b(?:will be|is|are|remains?)\s+(?:\w+\s+){0,2}unchanged\b", text, re.I):
+            return 1.0
+        # ticked form box, as rendered by ingest: "Contract time is: [[/Yes]] Unchanged"
+        if v == 0 and re.search(r"\btime\b[^\n]{0,20}\[\[/(?:yes|on)\]\]\s*unchanged\b", text, re.I):
             return 1.0
         if re.search(rf"(?<![\d.,$]){v}(?![\d,]|\.\d)", text):
             return 0.5  # the number occurs, but not visibly attached to "days"

@@ -28,3 +28,13 @@ def test_cross_field():
     assert "approved_without_date" in codes(approval_status="approved", date=None)
     assert "co_number_equals_contract_number" in codes(change_order_number="C-1")
     assert "missing_key_field" in codes(amount=None)
+
+def test_contract_sum_arithmetic():
+    txt = "Contract Sum prior to this Change Order $676,835.23\nNew Contract Sum including this Change Order $643,655.00"
+    bad = validate({**BASE, "amount": -17180.23}, txt, T)
+    assert any(i.startswith("arithmetic_mismatch") for i in bad)
+    ok = validate({**BASE, "amount": -33180.23}, txt, T)
+    assert not any(i.startswith("arithmetic_mismatch") for i in ok)
+
+def test_missing_contract_number_alone_does_not_flag():
+    assert validate({**BASE, "contract_number": None}, "Amount: $100", T) == []

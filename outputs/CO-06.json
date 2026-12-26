@@ -33,8 +33,11 @@
   },
   "approval_status": {
     "value": "approved",
-    "confidence": 0.98
+    "confidence": 0.5
   },
-  "needs_review": false,
-  "review_reasons": []
+  "needs_review": true,
+  "review_reasons": [
+    "approval_unverified: the form is not valid until signed; check the signatures",
+    "low_confidence: approval_status (value) = 0.5 < 0.7"
+  ]
 }

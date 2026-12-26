@@ -1,40 +1,51 @@
 {
   "project_name": {
     "value": "Northline Rail Depot Expansion",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "contract_number": {
     "value": "NRD-2023-88",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "change_order_number": {
     "value": "CO-031",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "date": {
-    "value": "2025-06-09",
-    "confidence": 0.85
+    "value": "06/09/2025",
+    "confidence": 0.5
   },
   "requested_by": {
     "value": "Tom Alvarez, Superintendent",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "description": {
     "value": "Additional excavation and disposal of contaminated soil at Bay 2.",
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "amount": {
     "value": 214900,
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "schedule_impact_days": {
     "value": 14,
-    "confidence": 0.85
+    "confidence": 0.5
   },
   "approval_status": {
     "value": "approved",
-    "confidence": 0.85
+    "confidence": 0.5
   },
-  "needs_review": false,
-  "review_reasons": []
+  "needs_review": true,
+  "review_reasons": [
+    "regex_fallback: no LLM result; values come from label matching and are unreliable",
+    "low_confidence: project_name (value) = 0.5 < 0.7",
+    "low_confidence: contract_number (value) = 0.5 < 0.7",
+    "low_confidence: change_order_number (value) = 0.5 < 0.7",
+    "low_confidence: date (value) = 0.5 < 0.7",
+    "low_confidence: requested_by (value) = 0.5 < 0.7",
+    "low_confidence: description (value) = 0.5 < 0.7",
+    "low_confidence: amount (value) = 0.5 < 0.7",
+    "low_confidence: schedule_impact_days (value) = 0.5 < 0.7",
+    "low_confidence: approval_status (value) = 0.5 < 0.7"
+  ]
 }
